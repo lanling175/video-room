@@ -1,9 +1,10 @@
 # 视频播放室 Android
 
-`0.1.0-alpha06` 调试版支持同一局域网共看本地 MP4/MKV 和 DLNA 片源。房间同步播放、暂停、拖动、换片、聊天和时间轴弹幕；音轨和字幕由各设备独立选择。
+`0.1.0-alpha07` 调试版支持同一局域网共看本地 MP4/MKV 和 DLNA 片源，并内置 FFmpeg 软件解码，可播放 DTS/DTS-HD/TrueHD 音轨。房间同步播放、暂停、拖动、换片、聊天和时间轴弹幕；音轨和字幕由各设备独立选择。
 
-- 安装包：`dist/video-room-0.1.0-alpha06-debug.apk`（Android 8.0 / API 26 起，调试签名）
-- 验证记录与真机步骤：[alpha06 DTS 结论与提示位置](docs/alpha06-test.md) · [alpha05 DTS 说明与表情](docs/alpha05-test.md) · [alpha04 音轨、字幕与 HDR](docs/alpha04-test.md)
+- 安装包：`dist/video-room-0.1.0-alpha07-debug.apk`（Android 8.0 / API 26 起，调试签名，约 39 MB）
+- **许可证：GPL-3.0**（引入 NextLib 软解所致）。详见 [第三方组件与许可证](licenses/THIRD-PARTY.md)
+- 验证记录与真机步骤：[alpha07 DTS 软解](docs/alpha07-test.md) · [alpha06 DTS 结论与提示位置](docs/alpha06-test.md) · [alpha05 DTS 说明与表情](docs/alpha05-test.md) · [alpha04 音轨、字幕与 HDR](docs/alpha04-test.md)
 - 项目设计：[MVP 设计 1.1](docs/mvp-design-v1.1.md)
 
 ## 使用
@@ -13,13 +14,13 @@
 - **全屏：** 轻点视频显示控制栏，点全屏图标进入横屏。全屏时控制栏默认隐藏；轻点视频显示退出全屏图标，再点画面隐藏。也可按返回键退出全屏。
 - **手势：** 有播放控制权的房主向右滑快进、向左滑快退，松手后同步到房间。左半屏上下滑调当前窗口亮度，右半屏上下滑调本机媒体音量。
 - **聊天与弹幕：** 在房间页的「聊天与弹幕」面板发送，全屏时轻点视频后打开「聊天」。输入框旁的表情按钮可分四组插入 72 个表情，插入在光标处，有选区则替换；聊天上限 200 字符、弹幕上限 60 字符，放不下时不会静默丢弃。普通聊天即时显示，弹幕按当前视频的播放进度滚动，可在本机关闭弹幕显示。
-- **音轨与字幕：** 轻点视频 → `CC`。可选择内嵌音轨和字幕、关闭字幕，或导入 2 MiB 以内的本机 SRT、VTT、ASS/SSA。导入字幕可调整字号和时差（每次 0.5 秒，最多 ±30 秒），仅在本机显示，不发送给其他观众。音轨按各设备能力判定：本机没有解码器、也无法直通到外接设备的音轨（例如多数手机上的 DTS）会显示原因和建议，切换不了是设备限制而不是按钮失效。
-- **杜比与 HDR：** `CC` 面板显示当前片源格式、屏幕报告的 HDR 类型和系统报告的杜比与 DTS 音频解码能力。能否实际输出 Dolby Vision、HDR 或 Atmos 取决于片源、设备和输出路径；应用不做 SDR 转 HDR 或立体声转 Atmos。
-- **版本：** 房间协议 `4`，房主与观众都需要 `alpha06`，不能与 `alpha01` 至 `alpha05` 混用。
+- **音轨与字幕：** 轻点视频 → `CC`。可选择内嵌音轨和字幕、关闭字幕，或导入 2 MiB 以内的本机 SRT、VTT、ASS/SSA。导入字幕可调整字号和时差（每次 0.5 秒，最多 ±30 秒），仅在本机显示，不发送给其他观众。音轨解码优先用系统 MediaCodec，系统不支持的格式（DTS、DTS-HD、TrueHD 等）由内置 FFmpeg 软件解码；只有当内置解码器也打不开某条音轨时，该行才会标注原因。
+- **杜比与 HDR：** `CC` 面板显示当前片源格式、屏幕报告的 HDR 类型和平台报告的音频解码能力；平台缺失的 DTS/TrueHD 由内置 FFmpeg 兜底。能否实际输出 Dolby Vision、HDR 或 Atmos 取决于片源、设备和输出路径；应用不做 SDR 转 HDR 或立体声转 Atmos。
+- **版本：** 房间协议 `4`，房主与观众都需要 `alpha07`，不能与 `alpha01` 至 `alpha06` 混用。
 
 ## 构建
 
-配置 JDK 17、Android SDK Platform 35 和 Build Tools 35.0.0，在本目录运行：
+配置 JDK 17、Android SDK Platform 36 和 Build Tools 36.0.0，在本目录运行：
 
 ```sh
 ./gradlew :room-core:test :app:testDebugUnitTest :app:assembleDebug :app:lintDebug
@@ -29,7 +30,7 @@
 
 ### GitHub Actions 自动构建
 
-仓库包含 `.github/workflows/android.yml`：推送到 `main` 或发起 PR 时自动跑单元测试、Lint 并生成调试 APK；`main` 每次构建的 APK 可在 Actions 运行记录页的 **Artifacts** 下载（名称 `video-room-debug-apk-<run_number>`）。推送 `v*` 标签（例如 `git tag v0.1.0-alpha06 && git push origin v0.1.0-alpha06`）时，APK 还会自动挂到对应的 GitHub Release。
+仓库包含 `.github/workflows/android.yml`：推送到 `main` 或发起 PR 时自动跑单元测试、Lint 并生成调试 APK；`main` 每次构建的 APK 可在 Actions 运行记录页的 **Artifacts** 下载（名称 `video-room-debug-apk-<run_number>`）。推送 `v*` 标签（例如 `git tag v0.1.0-alpha07 && git push origin v0.1.0-alpha07`）时，APK 还会自动挂到对应的 GitHub Release。
 
 `dist/` 已加入 `.gitignore`，安装包不入库，统一走 CI 产物或 Releases。
 
