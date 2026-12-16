@@ -1,0 +1,15 @@
+[Script Info]
+ScriptType: v4.00+
+PlayResX: 320
+PlayResY: 180
+
+[V4+ Styles]
+Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
+Style: Default,sans-serif,22,&H00FFFFFF,&H00FFFFFF,&H00000000,&H80000000,0,0,0,0,100,100,0,0,1,1,0,2,10,10,12,1
+
+[Events]
+Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
+Dialogue: 0,0:00:00.00,0:00:01.90,Default,,0,0,0,,开头：低音调 / 高音调
+Dialogue: 0,0:00:02.00,0:00:03.90,Default,,0,0,0,,切换音轨和内嵌字幕
+Dialogue: 0,0:00:04.00,0:00:05.90,Default,,0,0,0,,暂停，再向后拖动进度
+Dialogue: 0,0:00:06.00,0:00:07.90,Default,,0,0,0,,外置字幕只在本机显示

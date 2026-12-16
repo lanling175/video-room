@@ -1,0 +1,8 @@
+<resources>
+    <string name="app_name">视频播放室</string>
+    <style name="Theme.VideoRoom" parent="android:style/Theme.Material.NoActionBar">
+        <item name="android:windowBackground">#111318</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:colorAccent">#A8C7FF</item>
+    </style>
+</resources>
