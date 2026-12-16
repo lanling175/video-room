@@ -22,10 +22,16 @@
 配置 JDK 17、Android SDK Platform 35 和 Build Tools 35.0.0，在本目录运行：
 
 ```sh
-./gradlew :room-core:test :app:assembleDebug :app:lintDebug
+./gradlew :room-core:test :app:testDebugUnitTest :app:assembleDebug :app:lintDebug
 ```
 
 `app/` 包含 Compose 界面、Android NSD、Media3 播放和文件选择；`room-core/` 包含房间协议、Range 服务、进度校正、DLNA 接收与 JVM 测试。Gradle 原始 APK 位于 `app/build/outputs/apk/debug/app-debug.apk`。
+
+### GitHub Actions 自动构建
+
+仓库包含 `.github/workflows/android.yml`：推送到 `main` 或发起 PR 时自动跑单元测试、Lint 并生成调试 APK；`main` 每次构建的 APK 可在 Actions 运行记录页的 **Artifacts** 下载（名称 `video-room-debug-apk-<run_number>`）。推送 `v*` 标签（例如 `git tag v0.1.0-alpha06 && git push origin v0.1.0-alpha06`）时，APK 还会自动挂到对应的 GitHub Release。
+
+`dist/` 已加入 `.gitignore`，安装包不入库，统一走 CI 产物或 Releases。
 
 ## 当前边界
 
