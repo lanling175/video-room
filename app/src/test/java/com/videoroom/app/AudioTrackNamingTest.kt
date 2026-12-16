@@ -54,9 +54,8 @@ class AudioTrackNamingTest {
 
         val advice = unsupportedAdvice(MimeTypes.AUDIO_DTS_HD)
         assertTrue(advice.contains("DTS-HD"))
-        // 内置 FFmpeg 已能解 dca；现在再失败只能是音轨本身有问题，文案不该再让用户换播放设备。
-        assertTrue(advice.contains("内置解码器"))
-        assertFalse("不应再宣称设备无法播放 DTS：$advice", advice.contains("设备没有 DTS 解码器"))
+        assertTrue(advice.contains("AC-3/AAC"))
+        assertTrue(advice.contains("电视"))
     }
 
     @Test fun nonDtsUnsupportedTrackGetsGenericWording() {

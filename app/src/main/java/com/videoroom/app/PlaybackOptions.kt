@@ -76,8 +76,8 @@ internal class PlaybackOptions(private val context: Context, private val scope: 
                         MimeTypes.AUDIO_AC4, MimeTypes.AUDIO_TRUEHD, MimeTypes.AUDIO_DTS, MimeTypes.AUDIO_DTS_HD,
                         MimeTypes.AUDIO_DTS_EXPRESS).filter { it in types }
                         .joinToString("、") { audioCodecName(it) }
-                        .ifEmpty { "未报告" }
-                }.getOrDefault("无法读取")
+                        .ifEmpty { "系统未报告杜比/DTS 音频解码器" }
+                }.getOrDefault("无法读取系统解码能力")
             }
             _ui.value = _ui.value.copy(audioDecoders = decoders)
         }
@@ -291,13 +291,13 @@ internal fun isDtsMime(mime: String?): Boolean = mime in setOf(MimeTypes.AUDIO_D
  * one glanceable phrase instead of nested parentheses.
  */
 internal fun unsupportedReason(mime: String?): String = when {
-    isDtsMime(mime) -> "无法解码该 DTS 音轨"
+    isDtsMime(mime) -> "不支持：无 DTS 解码器"
     else -> "不支持"
 }
 
 /** Longer, actionable explanation used when the user taps an unplayable row. */
 internal fun unsupportedAdvice(mime: String?): String = when {
-    isDtsMime(mime) -> "这条 ${audioCodecName(mime)} 音轨连内置解码器也打不开，通常说明音轨封装已损坏或用了本版本 FFmpeg 不支持的 DTS 变体；可换一条音轨，或改用带 AC-3/AAC 音轨的片源"
+    isDtsMime(mime) -> "${audioCodecName(mime)} 在本机无法播放：设备没有 DTS 解码器，也无法直通到外接设备；可换用带 AC-3/AAC 音轨的片源，或用支持 DTS 的电视/播放盒"
     else -> "${audioCodecName(mime)} 在当前设备上无法播放"
 }
 

@@ -89,7 +89,7 @@ internal fun PlaybackOptionsDialog(options: PlaybackOptionsUi, controls: Playbac
                 }
                 item { Text("杜比与 HDR", style = MaterialTheme.typography.titleSmall) }
                 item { Text("当前视频：${options.sourceVideo}\n当前音轨：${options.sourceAudio}", style = MaterialTheme.typography.bodySmall) }
-                item { Text("当前屏幕报告：$hdr\n平台音频解码能力：${options.audioDecoders}\nDTS/TrueHD 等缺失格式由内置 FFmpeg 解码", style = MaterialTheme.typography.bodySmall) }
+                item { Text("当前屏幕报告：$hdr\n系统音频解码能力：${options.audioDecoders}", style = MaterialTheme.typography.bodySmall) }
                 item {
                     Text("片源和设备都支持时，播放器走系统原生解码与输出。以上信息不能证明实际已输出 HDR 或 Atmos。" +
                         "实际效果取决于片源、系统、屏幕与扬声器/耳机/外接设备；普通 SDR 或立体声音源不会变成真正的 HDR 或杜比全景声。",

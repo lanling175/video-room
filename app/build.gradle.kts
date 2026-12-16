@@ -6,17 +6,15 @@ plugins {
 
 android {
     namespace = "com.videoroom.app"
-    compileSdk = 36
-    buildToolsVersion = "36.0.0"
+    compileSdk = 35
+    buildToolsVersion = "35.0.0"
 
     defaultConfig {
         applicationId = "com.videoroom.app"
         minSdk = 26
         targetSdk = 35
-        versionCode = 7
-        versionName = "0.1.0-alpha07"
-        // 真机只有 arm；丢掉 x86/x86_64 的 FFmpeg 原生库，APK 少约 30 MB。
-        ndk { abiFilters += listOf("arm64-v8a", "armeabi-v7a") }
+        versionCode = 6
+        versionName = "0.1.0-alpha06"
     }
 
     compileOptions {
@@ -31,7 +29,7 @@ android {
 
 kotlin { jvmToolchain(17) }
 
-val media3Version = "1.11.1"
+val media3Version = "1.6.1"
 dependencies {
     implementation(project(":room-core"))
     implementation("androidx.activity:activity-compose:1.10.1")
@@ -45,7 +43,6 @@ dependencies {
     implementation("androidx.media3:media3-exoplayer-hls:$media3Version")
     implementation("androidx.media3:media3-ui:$media3Version")
     implementation("androidx.media3:media3-datasource-okhttp:$media3Version")
-    implementation("io.github.anilbeesetti:nextlib-media3ext:1.11.1-0.19.0")
     implementation("com.squareup.okhttp3:okhttp:4.12.0")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.10.1")
     testImplementation("junit:junit:4.13.2")

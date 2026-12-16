@@ -17,7 +17,6 @@ import androidx.media3.common.PlaybackException
 import androidx.media3.common.Player
 import androidx.media3.datasource.okhttp.OkHttpDataSource
 import androidx.media3.exoplayer.DefaultRenderersFactory
-import io.github.anilbeesetti.nextlib.media3ext.ffdecoder.NextRenderersFactory
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
 import com.videoroom.app.network.DiscoveredRoom
@@ -220,14 +219,7 @@ internal class RoomController(application: Application) : AndroidViewModel(appli
         }
     }
 
-    /**
-     * NextRenderersFactory 在平台解码器可用时优先用平台解码器，平台不支持时回退到内置 FFmpeg，
-     * 从而覆盖 DTS（dca）、TrueHD、MLP 等系统没有软件解码器的格式。
-     */
-    private fun playerBuilder() = ExoPlayer.Builder(app,
-        NextRenderersFactory(app)
-            .setExtensionRendererMode(DefaultRenderersFactory.EXTENSION_RENDERER_MODE_ON)
-            .setEnableDecoderFallback(true))
+    private fun playerBuilder() = ExoPlayer.Builder(app, DefaultRenderersFactory(app).setEnableDecoderFallback(true))
         .setAudioAttributes(AudioAttributes.Builder().setUsage(C.USAGE_MEDIA)
             .setContentType(C.AUDIO_CONTENT_TYPE_MOVIE).build(), false)
 
