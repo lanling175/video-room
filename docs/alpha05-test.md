@@ -12,8 +12,18 @@
 - 只有当 **系统 `MediaCodecList` 里存在该编码的解码器**，或**音频输出端（扬声器/蓝牙/HDMI）
   接受该码流直通**时，轨道才被判定为可播放；
 - Media3 1.6.x **没有随库发布软件 DTS 解码器**（`media3-decoder-ffmpeg` 在 Google Maven 上
-  查不到，`nextlib` 等第三方坐标也不存在），所以“本机不支持”对 DTS 而言是设备能力事实，
+  查不到），所以“本机不支持”对 DTS 而言是设备与系统解码能力的事实，
   不是应用可以绕过的开关。
+
+> **更正（后续核实）**：本文件当时还写了“`nextlib`、`libvlc-all` 等第三方坐标也不可用”，
+> 这句是**错的**，请勿据此判断技术上限。实际核实结果：
+> - `org.videolan.android:libvlc-all` 在 **Maven Central** 可用（稳定版 3.7.8）；
+> - `io.github.anilbeesetti:nextlib-media3ext` 在 **Maven Central** 可用
+>   （1.11.1-0.19.0，依赖 Media3 1.11.1，**GPL-3.0**）。
+>
+> 他方播放器能播 DTS，是因为它们自带 FFmpeg/libvlc 软解；本项目只走系统 MediaCodec，
+> 所以本机放不了 DTS。要支持需引入上述软解库（见下文“没有做的事”），属于立项决策，
+> 尚未实施。
 
 因此本次做的是**把事实讲清楚**，而不是假装修好：
 
@@ -59,6 +69,7 @@
 
 ## 没有做的事（以及原因）
 
-- **没有集成软件 DTS 解码**：Media3 1.6.x 未发布 `media3-decoder-ffmpeg`，`nextlib`、`libvlc-all`
-  等第三方坐标经核实也不可用；自己编译 FFmpeg + JNI 属于另一个量级的工程，需要单独确认再做。
+- **没有集成软件 DTS 解码**：Media3 1.6.x 未发布 `media3-decoder-ffmpeg`；可用的软解路线有
+  `nextlib-media3ext`（GPL-3.0，包 +25 MB）和 `libvlc-all`（包 +80 MB），都需要改播放内核并重做
+  双机回归，属于需要单独确认的立项工作，本版未做。自己编译 FFmpeg + JNI 则是更大的工程。
 - **没有改协议版本**：表情就是普通文本，协议 4 已能承载，避免无谓的兼容成本。
