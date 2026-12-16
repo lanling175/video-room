@@ -27,6 +27,10 @@ alpha05 上线后，真机截图暴露出两个问题，本版修掉：
 
 ## 关于 DTS 的最终结论（真机已确认）
 
+> **更正（alpha07）**：以下结论只适用于 alpha06“仅用系统 MediaCodec”的版本。alpha07 已接入
+> NextLib（FFmpeg 软件解码），DTS/DTS-HD/TrueHD 不再依赖设备厂商，可正常播放。
+> 请以 [alpha07 验收](alpha07-test.md) 为准；本页保留作为历史记录。
+
 截图里的“系统音频解码能力”只有 **AC-3、E-AC-3、E-AC-3 JOC、AC-4**，没有 DTS。
 这与源码推断一致，可以确定：
 
