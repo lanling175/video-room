@@ -17,32 +17,147 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
+      - name: Decide whether to build
+        id: gate
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          # 自动发版会创建 v* 标签，从而再触发一次本工作流。
+          # 若该标签对应的 Release 已有 APK，说明构建与上传都已完成，本次不再重复构建。
+          # 资产上传与标签创建不在同一个请求里，这里最多等 60 秒，避开竞争窗口。
+          if [[ "$GITHUB_REF" == refs/tags/v* ]]; then
+            tag="${GITHUB_REF#refs/tags/}"
+            if gh release view "$tag" >/dev/null 2>&1; then
+              for i in $(seq 1 7); do
+                if gh release view "$tag" --json assets --jq '.assets[].name' 2>/dev/null | grep -q 'debug\.apk$'; then
+                  echo "Release $tag 已包含 APK，跳过本次构建。"
+                  echo "build=false" >> "$GITHUB_OUTPUT"
+                  exit 0
+                fi
+                sleep 10
+              done
+              echo "Release $tag 尚无 APK，按普通标签构建处理。"
+            fi
+          fi
+          echo "build=true" >> "$GITHUB_OUTPUT"
+
       - name: Set up JDK 17
+        if: steps.gate.outputs.build == 'true'
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: "17"
 
       - name: Set up Android SDK 36
+        if: steps.gate.outputs.build == 'true'
         uses: android-actions/setup-android@v3
         with:
           packages: "platforms;android-36 build-tools;36.0.0 platform-tools"
 
       - name: Set up Gradle
+        if: steps.gate.outputs.build == 'true'
         uses: gradle/actions/setup-gradle@v4
 
+      - name: Read version from Gradle
+        if: steps.gate.outputs.build == 'true'
+        id: version
+        run: |
+          set -euo pipefail
+          version=$(grep -oP 'versionName\s*=\s*"\K[^"]+' app/build.gradle.kts | head -1)
+          code=$(grep -oP 'versionCode\s*=\s*\K[0-9]+' app/build.gradle.kts | head -1)
+          if [ -z "$version" ] || [ -z "$code" ]; then
+            echo "无法从 app/build.gradle.kts 读取版本号" >&2
+            exit 1
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "versionCode=$code" >> "$GITHUB_OUTPUT"
+          echo "versionCode=$code versionName=$version"
+
       - name: Unit tests, lint and debug APK
+        if: steps.gate.outputs.build == 'true'
         run: ./gradlew :room-core:test :app:testDebugUnitTest :app:assembleDebug :app:lintDebug
 
+      - name: Stage APK with versioned name
+        if: steps.gate.outputs.build == 'true'
+        run: |
+          set -euo pipefail
+          mkdir -p dist-out
+          cp app/build/outputs/apk/debug/app-debug.apk \
+             "dist-out/video-room-${{ steps.version.outputs.version }}-debug.apk"
+          ( cd dist-out && sha256sum *.apk > SHA256SUMS.txt && cat SHA256SUMS.txt )
+
       - name: Upload debug APK artifact
+        if: steps.gate.outputs.build == 'true'
         uses: actions/upload-artifact@v4
         with:
           name: video-room-debug-apk-${{ github.run_number }}
-          path: app/build/outputs/apk/debug/app-debug.apk
+          path: dist-out/
           if-no-files-found: error
 
       - name: Attach APK to GitHub Release (tags only)
-        if: startsWith(github.ref, 'refs/tags/v')
+        if: steps.gate.outputs.build == 'true' && startsWith(github.ref, 'refs/tags/v')
         uses: softprops/action-gh-release@v2
         with:
-          files: app/build/outputs/apk/debug/app-debug.apk
+          files: |
+            dist-out/video-room-*-debug.apk
+            dist-out/SHA256SUMS.txt
+
+  release:
+    # main 推送后，若 versionName 对应的标签还不存在，就自动打标签并发版，
+    # 省掉手工在网页上创建 Release 的步骤。
+    needs: build
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    concurrency:
+      group: release-main
+      cancel-in-progress: false
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Read version from Gradle
+        id: version
+        run: |
+          set -euo pipefail
+          version=$(grep -oP 'versionName\s*=\s*"\K[^"]+' app/build.gradle.kts | head -1)
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "tag=v$version" >> "$GITHUB_OUTPUT"
+
+      - name: Download APK artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: video-room-debug-apk-${{ github.run_number }}
+          path: dist-out
+
+      - name: Create tag and release when new
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.version.outputs.tag }}
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          set -euo pipefail
+          ls -l dist-out
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            echo "Release $TAG 已存在，本次不再发版。"
+            exit 0
+          fi
+          notes="release-notes/$VERSION.md"
+          if [ ! -f "$notes" ]; then
+            notes="notes.md"
+            cat > "$notes" <<EOF
+          由 GitHub Actions 从 ${GITHUB_SHA} 构建的调试包（版本号 ${VERSION}）。
+
+          - 安装包：video-room-${VERSION}-debug.apk
+          - 校验值：见 SHA256SUMS.txt
+          - 调试签名，可直接覆盖安装旧版调试包
+          EOF
+          fi
+          gh release create "$TAG" \
+            "dist-out/video-room-${VERSION}-debug.apk" \
+            "dist-out/SHA256SUMS.txt" \
+            --target "$GITHUB_SHA" \
+            --title "视频播放室 $VERSION" \
+            --notes-file "$notes"
+          gh release view "$TAG" --json tagName,assets \
+            --jq '{tag: .tagName, assets: [.assets[] | {name: .name, size: .size}]}'

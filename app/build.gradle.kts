@@ -13,8 +13,8 @@ android {
         applicationId = "com.videoroom.app"
         minSdk = 26
         targetSdk = 35
-        versionCode = 7
-        versionName = "0.1.0-alpha07"
+        versionCode = 8
+        versionName = "0.1.0-alpha08"
         // 真机只有 arm；丢掉 x86/x86_64 的 FFmpeg 原生库，APK 少约 30 MB。
         ndk { abiFilters += listOf("arm64-v8a", "armeabi-v7a") }
     }
