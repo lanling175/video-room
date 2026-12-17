@@ -2,7 +2,7 @@
 
 `0.1.0-alpha08` 调试版支持同一局域网共看本地 MP4/MKV 和 DLNA 片源，并内置 FFmpeg 软件解码，可播放 DTS/DTS-HD/TrueHD 音轨。房间同步播放、暂停、拖动、换片、聊天和时间轴弹幕；音轨和字幕由各设备独立选择。`alpha08` 与 `alpha07` 功能一致，用于验证自动发版流水线。
 
-- 安装包：[Releases 下载 alpha08](https://github.com/lanling175/video-room/releases/tag/v0.1.0-alpha08)（也可用本地 `dist/video-room-0.1.0-alpha07-debug.apk`；Android 8.0 / API 26 起，调试签名，约 39 MB）
+- 安装包：[Releases 下载 alpha08](https://github.com/lanling175/video-room/releases/tag/v0.1.0-alpha08)（Android 8.0 / API 26 起，调试签名，约 39 MB）
 - **许可证：GPL-3.0**（引入 NextLib 软解所致）。详见 [第三方组件与许可证](licenses/THIRD-PARTY.md)
 - 验证记录与真机步骤：[alpha07 DTS 软解](docs/alpha07-test.md) · [alpha06 DTS 结论与提示位置](docs/alpha06-test.md) · [alpha05 DTS 说明与表情](docs/alpha05-test.md) · [alpha04 音轨、字幕与 HDR](docs/alpha04-test.md)
 - 项目设计：[MVP 设计 1.1](docs/mvp-design-v1.1.md)
@@ -20,9 +20,9 @@
 
 ## 下载
 
-仓库当前为 **私有**，Releases 链接需要登录有权限的 GitHub 账号才能打开；未登录访问会返回 404。要给他人安装，请把 APK 文件直接发送，或将仓库改为公开。
+仓库已公开，Releases 链接无需登录即可打开下载。
 
-两个调试包都已发布到 GitHub Releases：
+各版本调试包已发布到 GitHub Releases：
 
 | 版本 | 说明 | Release |
 | --- | --- | --- |
@@ -38,7 +38,7 @@
 - `video-room-0.1.0-alpha07-debug.apk`：40,905,894 字节，`sha256:7b89810dc4d9624321b85160e8aec8d757cee152f829f0ca7dab44121c187a0d`
 - `video-room-0.1.0-alpha06-debug.apk`：15,508,404 字节，`sha256:233a035e730eb7bbb515929933e2b9d4c6fc5f99b65889d14920844e90bc8bee`
 
-注意：CI 每次构建的字节不一致（时间戳、签名块等），所以上述摘要与本地 `dist/` 里同名文件的摘要不同，属正常现象，功能相同。若要核对本地文件，请以 Releases 页面的摘要为准。
+注意：CI 每次构建的字节不一致（时间戳、签名块等），所以上述摘要以下载到的文件计算结果为准；若不一致，请以 Releases 页面标注的摘要为准。
 
 ### 自动发版
 
